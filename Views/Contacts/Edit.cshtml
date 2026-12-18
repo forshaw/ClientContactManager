@@ -1,0 +1,100 @@
+@model ClientContactManager.Models.Contact
+
+@{
+    ViewData["Title"] = "Edit Contact";
+}
+
+<h2>Edit Contact</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<ul class="nav nav-tabs mb-4">
+
+    <li class="nav-item">
+        <a class="nav-link active"
+           asp-controller="Contacts"
+           asp-action="Edit"
+           asp-route-id="@Model.Id">
+            General
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="Contacts"
+           asp-action="Links"
+           asp-route-id="@Model.Id">
+            Client(s)
+        </a>
+    </li>
+
+</ul>
+
+<form asp-controller="Contacts"
+      asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">
+            Name
+        </label>
+
+        <input asp-for="Name"
+               class="form-control"
+               required />
+
+        <span asp-validation-for="Name"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Surname" class="form-label">
+            Surname
+        </label>
+
+        <input asp-for="Surname"
+               class="form-control"
+               required />
+
+        <span asp-validation-for="Surname"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">
+            Email Address
+        </label>
+
+        <input asp-for="Email"
+               type="email"
+               class="form-control"
+               required />
+
+        <span asp-validation-for="Email"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Save Changes
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to Contacts
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

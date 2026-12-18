@@ -1,0 +1,111 @@
+@model ClientContactManager.Models.Client
+
+@{
+    ViewData["Title"] = "Edit Client";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Client Information</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4">
+
+        <li class="nav-item">
+            <a class="nav-link active"
+               asp-controller="Clients"
+               asp-action="Edit"
+               asp-route-id="@Model.Id">
+                General
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-controller="Clients"
+               asp-action="Links"
+               asp-route-id="@Model.Id">
+                Contact(s)
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- Client Form -->
+    <form asp-controller="Clients"
+          asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3">
+        </div>
+
+        <!-- Client Name -->
+        <div class="mb-3">
+
+            <label asp-for="Name"
+                   class="form-label">
+                Client Name
+            </label>
+
+            <input asp-for="Name"
+                   class="form-control"
+                   maxlength="150"
+                   required />
+
+            <span asp-validation-for="Name"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+        <!-- Client Code -->
+        <div class="mb-3">
+
+            <label asp-for="ClientCode"
+                   class="form-label">
+                Client Code
+            </label>
+
+            <input asp-for="ClientCode"
+                   class="form-control"
+                   readonly />
+
+            <small class="text-muted">
+                This code is automatically generated
+                and cannot be changed.
+            </small>
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="mt-4">
+
+            <button type="submit"
+                    class="btn btn-success">
+                Save Changes
+            </button>
+
+            <a asp-controller="Clients"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to Clients
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

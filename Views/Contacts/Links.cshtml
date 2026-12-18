@@ -1,0 +1,142 @@
+@model ClientContactManager.Models.Contact
+
+@{
+    ViewData["Title"] = "Linked Clients";
+
+    var availableClients =
+        ViewBag.AvailableClients
+        as List<ClientContactManager.Models.Client>
+        ?? new List<ClientContactManager.Models.Client>();
+}
+
+<h2>@Model.Surname @Model.Name</h2>
+
+<ul class="nav nav-tabs mb-4">
+
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="Contacts"
+           asp-action="Edit"
+           asp-route-id="@Model.Id">
+            General
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link active"
+           asp-controller="Contacts"
+           asp-action="Links"
+           asp-route-id="@Model.Id">
+            Client(s)
+        </a>
+    </li>
+
+</ul>
+
+<h4>Link a Client</h4>
+
+@if (availableClients.Any())
+{
+    <form asp-controller="Contacts"
+          asp-action="LinkClient"
+          method="post">
+
+        <input type="hidden"
+               name="contactId"
+               value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">
+                Select Client
+            </label>
+
+            <select name="clientId"
+                    class="form-select"
+                    required>
+
+                @foreach (var client in availableClients)
+                {
+                    <option value="@client.Id">
+                        @client.Name (@client.ClientCode)
+                    </option>
+                }
+
+            </select>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+            Link Client
+        </button>
+
+    </form>
+}
+else
+{
+    <p>No additional clients available for linking.</p>
+}
+
+<hr />
+
+<h4>Linked Clients</h4>
+
+@if (!Model.ClientContacts.Any())
+{
+    <p>No clients found.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Client Name</th>
+                <th>Client Code</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var link in
+                Model.ClientContacts.OrderBy(
+                    x => x.Client.Name))
+            {
+                <tr>
+                    <td>@link.Client.Name</td>
+
+                    <td>@link.Client.ClientCode</td>
+
+                    <td>
+                        <form asp-controller="Contacts"
+                              asp-action="UnlinkClient"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="contactId"
+                                   value="@Model.Id" />
+
+                            <input type="hidden"
+                                   name="clientId"
+                                   value="@link.ClientId" />
+
+                            <button type="submit"
+                                    class="btn btn-link text-danger p-0"
+                                    onclick="return confirm('Unlink this client?');">
+                                Unlink
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Contacts"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back to Contacts
+</a>

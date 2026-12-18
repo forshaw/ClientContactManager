@@ -1,0 +1,131 @@
+@model ClientContactManager.Models.Client
+
+@{
+    ViewData["Title"] = "Client Contacts";
+
+    var availableContacts =
+        ViewBag.AvailableContacts
+        as List<ClientContactManager.Models.Contact>
+        ?? new List<ClientContactManager.Models.Contact>();
+}
+
+<h2>@Model.Name</h2>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="Clients"
+           asp-action="Index">
+            General
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link active"
+           href="#">
+            Contact(s)
+        </a>
+    </li>
+</ul>
+
+<h4>Link a Contact</h4>
+
+@if (availableContacts.Any())
+{
+    <form asp-controller="Clients"
+          asp-action="LinkContact"
+          method="post">
+
+        <input type="hidden"
+               name="clientId"
+               value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">
+                Select Contact
+            </label>
+
+            <select name="contactId"
+                    class="form-select"
+                    required>
+
+                @foreach (var contact in availableContacts)
+                {
+                    <option value="@contact.Id">
+                        @contact.Surname @contact.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+            Link Contact
+        </button>
+    </form>
+}
+else
+{
+    <p>No additional contacts available for linking.</p>
+}
+
+<hr />
+
+<h4>Linked Contacts</h4>
+
+@if (!Model.ClientContacts.Any())
+{
+    <p>No contacts found.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Contact Full Name</th>
+                <th>Email Address</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var link in Model.ClientContacts
+                .OrderBy(x => x.Contact.Surname)
+                .ThenBy(x => x.Contact.Name))
+            {
+                <tr>
+                    <td>
+                        @link.Contact.Surname
+                        @link.Contact.Name
+                    </td>
+
+                    <td>
+                        @link.Contact.Email
+                    </td>
+
+                    <td>
+                        <form asp-controller="Clients"
+                              asp-action="UnlinkContact"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="clientId"
+                                   value="@Model.Id" />
+
+                            <input type="hidden"
+                                   name="contactId"
+                                   value="@link.ContactId" />
+
+                            <button type="submit"
+                                    class="btn btn-link text-danger p-0"
+                                    onclick="return confirm('Unlink this contact?');">
+                                Unlink
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

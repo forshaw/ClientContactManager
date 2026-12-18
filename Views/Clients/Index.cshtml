@@ -1,0 +1,53 @@
+@model IEnumerable<ClientContactManager.Models.Client>
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<h2>Client Management</h2>
+
+<a asp-controller="Clients"
+   asp-action="Create"
+   class="btn btn-primary mb-3">
+    + Add New Client
+</a>
+
+@if (!Model.Any())
+{
+    <p>No client(s) found.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Client Code</th>
+                <th class="text-center">
+                    No. of Linked Contacts
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var client in Model)
+            {
+                <tr>
+                    <td>@client.Name</td>
+                    <td>@client.ClientCode</td>
+                    <td>
+                    <a asp-controller="Clients"
+                    asp-action="Links"
+                    asp-route-id="@client.Id"
+                    class="btn btn-sm btn-primary">
+                        Manage Contacts
+                    </a>
+                </td>
+                    <td class="text-center">
+                        @client.ClientContacts.Count
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
